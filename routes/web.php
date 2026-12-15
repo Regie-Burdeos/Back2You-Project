@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MatchController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -13,8 +14,9 @@ Route::middleware(['auth'])->group(function () {
         return Inertia::render('dashboard');
     })->name('dashboard');
 
-    // All 7 report routes, for logged-in students only
     Route::resource('reports', ReportController::class);
+
+    Route::get('matches', [MatchController::class, 'index'])->name('matches.index');
 });
 
 require __DIR__.'/settings.php';

@@ -3,22 +3,27 @@
 namespace App\Http\Controllers;
 
 use App\Models\Report;
+use App\Services\MatchFinder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
-class ReportController extends Controller{
-    public function index(){
+class ReportController extends Controller
+{
+    public function index()
+    {
         return Inertia::render('reports/index', [
             'reports' => Report::with('user:id,name')->latest()->paginate(12),
         ]);
     }
 
-    public function create(){
+    public function create()
+    {
         return Inertia::render('reports/create');
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $data = $this->validateReport($request);
         unset($data['photo']);
 
@@ -27,18 +32,23 @@ class ReportController extends Controller{
         }
 
         // user_id is filled in from the logged-in student
-        $request->user()->reports()->create($data);
+        $report = $request->user()->reports()->create($data);
+
+        // Look for possible matches
+        app(MatchFinder::class)->findFor($report);
 
         return redirect()->route('reports.index');
     }
 
-    public function show(Report $report){
+    public function show(Report $report)
+    {
         return Inertia::render('reports/show', [
             'report' => $report->load('user:id,name'),
         ]);
     }
 
-    public function edit(Request $request, Report $report){
+    public function edit(Request $request, Report $report)
+    {
         $this->ownerOnly($request, $report);
 
         return Inertia::render('reports/edit', [
@@ -46,7 +56,8 @@ class ReportController extends Controller{
         ]);
     }
 
-    public function update(Request $request, Report $report){
+    public function update(Request $request, Report $report)
+    {
         $this->ownerOnly($request, $report);
 
         $data = $this->validateReport($request);
@@ -61,10 +72,14 @@ class ReportController extends Controller{
 
         $report->update($data);
 
+        // Look for possible matches again, since the details may have changed
+        app(MatchFinder::class)->findFor($report);
+
         return redirect()->route('reports.show', $report);
     }
 
-    public function destroy(Request $request, Report $report){
+    public function destroy(Request $request, Report $report)
+    {
         $this->ownerOnly($request, $report);
 
         if ($report->photo_path) {
@@ -76,11 +91,13 @@ class ReportController extends Controller{
         return redirect()->route('reports.index');
     }
 
-    private function ownerOnly(Request $request, Report $report): void{
+    private function ownerOnly(Request $request, Report $report): void
+    {
         abort_unless($report->user_id === $request->user()->id, 403);
     }
 
-    private function validateReport(Request $request): array{
+    private function validateReport(Request $request): array
+    {
         return $request->validate([
             'type' => 'required|in:lost,found',
             'title' => 'required|string|max:255',
