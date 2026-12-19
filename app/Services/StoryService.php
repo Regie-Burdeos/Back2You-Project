@@ -45,13 +45,14 @@ class StoryService
         ];
     }
 
-    private function summary($base): array
+        private function summary($base): array
     {
         return [
             'reports' => (clone $base)->count(),
             'lost' => (clone $base)->where('type', 'lost')->count(),
             'found' => (clone $base)->where('type', 'found')->count(),
             'with_weather' => (clone $base)->whereNotNull('precipitation_mm')->count(),
+            'sample' => (clone $base)->where('is_sample', true)->count(),
         ];
     }
 

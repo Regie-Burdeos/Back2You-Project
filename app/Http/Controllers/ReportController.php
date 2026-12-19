@@ -13,10 +13,40 @@ use Inertia\Inertia;
 
 class ReportController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'type' => 'nullable|in:lost,found',
+            'category' => 'nullable|string|max:100',
+            'status' => 'nullable|in:open,returned',
+            'search' => 'nullable|string|max:100',
+        ]);
+
+        $reports = Report::with('user:id,name')
+            ->when($filters['type'] ?? null, fn ($query, $value) => $query->where('type', $value))
+            ->when($filters['category'] ?? null, fn ($query, $value) => $query->where('category', $value))
+            ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
+            ->when($filters['search'] ?? null, function ($query, $term) {
+                $safe = addcslashes($term, '%_\\');
+
+                $query->where(function ($inner) use ($safe) {
+                    $inner->where('title', 'ilike', "%{$safe}%")
+                        ->orWhere('description', 'ilike', "%{$safe}%")
+                        ->orWhere('place_name', 'ilike', "%{$safe}%");
+                });
+            })
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate(12)
+            ->withQueryString();
+
         return Inertia::render('reports/index', [
-            'reports' => Report::with('user:id,name')->latest()->paginate(12),
+            'reports' => $reports,
+            'filters' => array_merge(
+                ['type' => null, 'category' => null, 'status' => null, 'search' => null],
+                $filters,
+            ),
+            'categories' => Report::query()->distinct()->orderBy('category')->pluck('category'),
         ]);
     }
 
@@ -63,7 +93,7 @@ class ReportController extends Controller
     {
         $this->ownerOnly($request, $report);
 
-        $data = $this->applyPlace($this->validateReport($request));
+        $data = $this->applyPlace($this->validateReport($request), $report);
         unset($data['photo']);
 
         if ($request->hasFile('photo')) {
@@ -97,7 +127,7 @@ class ReportController extends Controller
         return redirect()->route('reports.index');
     }
 
-    private function applyPlace(array $data): array
+    private function applyPlace(array $data, ?Report $report = null): array
     {
         if (! empty($data['place_id'])) {
             $place = Place::find($data['place_id']);
@@ -109,6 +139,16 @@ class ReportController extends Controller
                 $data['osm_type'] = $place->osm_type;
                 $data['osm_id'] = $place->osm_id;
             }
+        } elseif (
+            $report
+            && ! array_key_exists('latitude', $data)
+            && isset($data['place_name'])
+            && $data['place_name'] !== $report->place_name
+        ) {
+            $data['latitude'] = null;
+            $data['longitude'] = null;
+            $data['osm_type'] = null;
+            $data['osm_id'] = null;
         }
 
         unset($data['place_id']);
