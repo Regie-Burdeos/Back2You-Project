@@ -235,7 +235,7 @@ export default function Login({ status, canResetPassword = true }: LoginProps) {
                                     type="checkbox"
                                     name="remember"
                                     checked={data.remember}
-                                    onChange={(e) => setData('remember', e.target.checked)}
+                                    onChange={(e) => setData('remember', (e.target as HTMLInputElement).checked)}
                                     className="h-5 w-5 rounded border-2 border-[#18181b] accent-[#ff6b35]"
                                 />
                                 <span className="text-xl text-[#18181b]">Remember me</span>
