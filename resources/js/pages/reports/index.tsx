@@ -29,12 +29,14 @@ const gridBackgroundStyle = {
     backgroundSize: '24px 24px',
 };
 
-const pixelFontStyle = {
-    fontFamily: '"Press Start 2P", "VT323", monospace',
+const pixelHeadingStyle = {
+    fontFamily: '"Silkscreen", "Press Start 2P", "VT323", monospace',
+    letterSpacing: '0.04em',
 };
 
-const bodyFontStyle = {
-    fontFamily: '"VT323", monospace',
+const pixelBodyStyle = {
+    fontFamily: '"VT323", "Silkscreen", ui-monospace, SFMono-Regular, monospace',
+    letterSpacing: '0.02em',
 };
 
 export default function Index({ reports }: Props) {
@@ -47,20 +49,19 @@ export default function Index({ reports }: Props) {
                 style={gridBackgroundStyle}
             >
                 <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-                    {/* Header Bar */}
                     <section className="rounded-xl border-[3px] border-neutral-950 bg-[#fffaf2] p-5 shadow-[6px_6px_0px_#0a0a0a]">
                         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                             <div>
                                 <span
-                                    className="inline-block rounded-full border-2 border-neutral-950 bg-[#c4b5fd] px-3 py-1 text-[10px] uppercase tracking-wider text-neutral-950 shadow-[2px_2px_0px_#0a0a0a]"
-                                    style={pixelFontStyle}
+                                    className="inline-block rounded-full border-2 border-neutral-950 bg-[#c4b5fd] px-3 py-1 text-[11px] uppercase text-neutral-950 shadow-[2px_2px_0px_#0a0a0a]"
+                                    style={pixelHeadingStyle}
                                 >
                                     Item Board
                                 </span>
                                 <h1
-                                    className="mt-3 text-lg leading-snug text-[#ff5a1f] sm:text-xl"
+                                    className="mt-3 text-xl leading-snug text-[#ff5a1f] sm:text-2xl"
                                     style={{
-                                        ...pixelFontStyle,
+                                        ...pixelHeadingStyle,
                                         textShadow: '2px 2px 0px #0a0a0a',
                                     }}
                                 >
@@ -68,7 +69,7 @@ export default function Index({ reports }: Props) {
                                 </h1>
                                 <p
                                     className="mt-1 text-xl text-neutral-700"
-                                    style={bodyFontStyle}
+                                    style={pixelBodyStyle}
                                 >
                                     Browse active campus reports or post a new lost or found item.
                                 </p>
@@ -77,32 +78,30 @@ export default function Index({ reports }: Props) {
                             <Link
                                 href="/reports/create"
                                 className="inline-flex w-fit items-center justify-center rounded-xl border-[3px] border-neutral-950 bg-[#6ef3c5] px-4 py-2.5 text-xs uppercase text-neutral-950 shadow-[4px_4px_0px_#0a0a0a] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_#0a0a0a]"
-                                style={pixelFontStyle}
+                                style={pixelHeadingStyle}
                             >
                                 + New report
                             </Link>
                         </div>
                     </section>
 
-                    {/* Empty State */}
                     {reports.data.length === 0 && (
                         <div className="rounded-xl border-[3px] border-dashed border-neutral-950 bg-[#fffaf2] p-10 text-center shadow-[5px_5px_0px_#0a0a0a]">
                             <p
                                 className="text-sm uppercase text-neutral-950"
-                                style={pixelFontStyle}
+                                style={pixelHeadingStyle}
                             >
                                 No reports found
                             </p>
                             <p
                                 className="mt-2 text-xl text-neutral-700"
-                                style={bodyFontStyle}
+                                style={pixelBodyStyle}
                             >
                                 No reports yet. Be the first to post one.
                             </p>
                         </div>
                     )}
 
-                    {/* Report Cards Grid */}
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {reports.data.map((report) => (
                             <Link
@@ -120,8 +119,8 @@ export default function Index({ reports }: Props) {
                                     </div>
                                 ) : (
                                     <div
-                                        className="flex h-44 items-center justify-center border-b-[3px] border-neutral-950 bg-[#ffeef5] text-lg uppercase text-neutral-600"
-                                        style={bodyFontStyle}
+                                        className="flex h-44 items-center justify-center border-b-[3px] border-neutral-950 bg-[#ffeef5] text-xl uppercase text-neutral-600"
+                                        style={pixelBodyStyle}
                                     >
                                         No photo
                                     </div>
@@ -136,14 +135,14 @@ export default function Index({ reports }: Props) {
                                                         ? 'bg-[#ff9eb5]'
                                                         : 'bg-[#6ef3c5]'
                                                 }`}
-                                                style={pixelFontStyle}
+                                                style={pixelHeadingStyle}
                                             >
                                                 {report.type}
                                             </span>
                                             {report.status && (
                                                 <span
-                                                    className="rounded-md border-2 border-neutral-950 bg-[#ffe066] px-2 py-0.5 text-sm uppercase text-neutral-950"
-                                                    style={bodyFontStyle}
+                                                    className="rounded-md border-2 border-neutral-950 bg-[#ffe066] px-2 py-0.5 text-base uppercase text-neutral-950"
+                                                    style={pixelBodyStyle}
                                                 >
                                                     {report.status}
                                                 </span>
@@ -152,7 +151,7 @@ export default function Index({ reports }: Props) {
 
                                         <h2
                                             className="line-clamp-2 text-xs leading-relaxed text-neutral-950 sm:text-sm"
-                                            style={pixelFontStyle}
+                                            style={pixelHeadingStyle}
                                         >
                                             {report.title}
                                         </h2>
@@ -160,7 +159,7 @@ export default function Index({ reports }: Props) {
 
                                     <div
                                         className="mt-2 space-y-0.5 border-t-2 border-dashed border-neutral-950/20 pt-2 text-lg leading-tight text-neutral-700"
-                                        style={bodyFontStyle}
+                                        style={pixelBodyStyle}
                                     >
                                         <p className="truncate">
                                             {report.category} &middot; {report.place_name}
@@ -174,7 +173,6 @@ export default function Index({ reports }: Props) {
                         ))}
                     </div>
 
-                    {/* Pagination */}
                     {reports.links.length > 0 && (
                         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
                             {reports.links.map((link, i) =>
@@ -188,14 +186,14 @@ export default function Index({ reports }: Props) {
                                                 ? 'bg-[#ff5a1f] text-white'
                                                 : 'bg-[#fffaf2] text-neutral-950'
                                         }`}
-                                        style={bodyFontStyle}
+                                        style={pixelBodyStyle}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
                                     />
                                 ) : (
                                     <span
                                         key={i}
-                                        className="rounded-lg border-2 border-neutral-950/30 bg-[#fffaf2]/60 px-3 py-1 text-lg text-neutral-400"
-                                        style={bodyFontStyle}
+                                        className="rounded-lg border-2 border-neutral-950/40 bg-[#fffaf2] px-3 py-1 text-lg text-neutral-500 opacity-70"
+                                        style={pixelBodyStyle}
                                         dangerouslySetInnerHTML={{ __html: link.label }}
                                     />
                                 ),
