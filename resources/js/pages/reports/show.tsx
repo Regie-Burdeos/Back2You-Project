@@ -12,8 +12,16 @@ type Report = {
     event_date: string;
     place_name: string;
     status: string;
+    precipitation_mm: number | null;
     user: { id: number; name: string };
 };
+
+function weatherLabel(mm: number | null) {
+    if (mm === null) return 'Weather not available';
+    if (mm < 1) return `Dry day (${mm} mm of rain)`;
+    if (mm < 10) return `Rainy day (${mm} mm of rain)`;
+    return `Heavy rain (${mm} mm of rain)`;
+}
 
 export default function Show({ report }: { report: Report }) {
     const { auth } = usePage<{ auth: { user: { id: number } } }>().props;
@@ -89,12 +97,31 @@ export default function Show({ report }: { report: Report }) {
                         </dd>
                     </div>
                     <div>
+                        <dt className="inline font-medium">Weather that day: </dt>
+                        <dd className="inline text-gray-600">
+                            {weatherLabel(report.precipitation_mm)}
+                        </dd>
+                    </div>
+                    <div>
                         <dt className="inline font-medium">Posted by: </dt>
                         <dd className="inline text-gray-600">
                             {report.user.name}
                         </dd>
                     </div>
                 </dl>
+
+                {report.precipitation_mm !== null && (
+                    <p className="mt-3 text-xs text-gray-400">
+                        <a
+                            href="https://open-meteo.com/"
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline"
+                        >
+                            Weather data by Open-Meteo.com
+                        </a>
+                    </p>
+                )}
 
                 {isOwner && (
                     <div className="mt-6 flex gap-2">
