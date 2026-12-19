@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Place;
 use App\Models\Report;
 use App\Services\MatchFinder;
+use App\Services\WeatherService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -24,17 +27,17 @@ class ReportController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->validateReport($request);
+        $data = $this->applyPlace($this->validateReport($request));
         unset($data['photo']);
 
         if ($request->hasFile('photo')) {
             $data['photo_path'] = $request->file('photo')->store('reports', 'public');
         }
 
-        // user_id is filled in from the logged-in student
         $report = $request->user()->reports()->create($data);
 
-        // Look for possible matches
+        $this->attachWeather($report);
+
         app(MatchFinder::class)->findFor($report);
 
         return redirect()->route('reports.index');
@@ -60,7 +63,7 @@ class ReportController extends Controller
     {
         $this->ownerOnly($request, $report);
 
-        $data = $this->validateReport($request);
+        $data = $this->applyPlace($this->validateReport($request));
         unset($data['photo']);
 
         if ($request->hasFile('photo')) {
@@ -72,7 +75,10 @@ class ReportController extends Controller
 
         $report->update($data);
 
-        // Look for possible matches again, since the details may have changed
+        if ($report->wasChanged(['event_date', 'latitude', 'longitude']) || $report->precipitation_mm === null) {
+            $this->attachWeather($report);
+        }
+
         app(MatchFinder::class)->findFor($report);
 
         return redirect()->route('reports.show', $report);
@@ -91,6 +97,39 @@ class ReportController extends Controller
         return redirect()->route('reports.index');
     }
 
+    private function applyPlace(array $data): array
+    {
+        if (! empty($data['place_id'])) {
+            $place = Place::find($data['place_id']);
+
+            if ($place) {
+                $data['place_name'] = $place->name;
+                $data['latitude'] = $place->latitude;
+                $data['longitude'] = $place->longitude;
+                $data['osm_type'] = $place->osm_type;
+                $data['osm_id'] = $place->osm_id;
+            }
+        }
+
+        unset($data['place_id']);
+
+        return $data;
+    }
+
+    private function attachWeather(Report $report): void
+    {
+        $rain = app(WeatherService::class)->rainfallFor(
+            Carbon::parse($report->event_date)->toDateString(),
+            $report->latitude !== null ? (float) $report->latitude : null,
+            $report->longitude !== null ? (float) $report->longitude : null,
+        );
+
+        $report->update([
+            'precipitation_mm' => $rain,
+            'weather_checked_at' => now(),
+        ]);
+    }
+
     private function ownerOnly(Request $request, Report $report): void
     {
         abort_unless($report->user_id === $request->user()->id, 403);
@@ -105,10 +144,11 @@ class ReportController extends Controller
             'category' => 'required|string|max:100',
             'photo' => 'nullable|image|max:2048',
             'event_date' => 'required|date|before_or_equal:today',
-            'place_name' => 'required|string|max:255',
+            'place_id' => 'nullable|integer|exists:places,id',
+            'place_name' => 'required_without:place_id|nullable|string|max:255',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
-            'osm_type' => 'nullable|string|max:50',
+            'osm_type' => 'nullable|in:node,way,relation',
             'osm_id' => 'nullable|integer',
             'private_detail' => 'nullable|string|max:255',
             'status' => 'sometimes|in:open,returned',
