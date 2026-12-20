@@ -38,7 +38,7 @@ Before installing the application, make sure you have the following:
 INSTALLATION AND SETUP
 
 1. Clone the Repository
-git clone 
+git clone https://github.com/Regie-Burdeos/Back2You-Project.git
 Navigate to the project folder:
 
 cd Back2You-Project
