@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Bell, ClipboardList, GitCompare, LayoutGrid, Plus } from 'lucide-react';
+import { Bell, BookOpen, ClipboardList, GitCompare, LayoutGrid, MapPin, Plus } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const footerNavItems: NavItem[] = [];
@@ -45,6 +45,16 @@ export function AppSidebar() {
             title: 'New report',
             url: '/reports/create',
             icon: Plus,
+        },
+        {
+            title: 'Map',
+            url: '/map',
+            icon: MapPin,
+        },
+        {
+            title: 'Story',
+            url: '/story',
+            icon: BookOpen,
         },
         {
             title: 'Matches',

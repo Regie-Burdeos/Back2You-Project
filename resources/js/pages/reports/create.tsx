@@ -1,3 +1,4 @@
+import PlacePicker from '@/components/place-picker';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -40,6 +41,11 @@ export default function Create() {
         photo: File | null;
         event_date: string;
         place_name: string;
+        place_id: number | null;
+        latitude: number | null;
+        longitude: number | null;
+        osm_type: string | null;
+        osm_id: number | null;
         private_detail: string;
     }>({
         type: 'lost',
@@ -49,6 +55,11 @@ export default function Create() {
         photo: null,
         event_date: '',
         place_name: '',
+        place_id: null,
+        latitude: null,
+        longitude: null,
+        osm_type: null,
+        osm_id: null,
         private_detail: '',
     });
 
@@ -228,18 +239,12 @@ export default function Create() {
                                 <label className={labelClass} style={pixelHeadingStyle}>
                                     Place
                                 </label>
-                                <input
-                                    className={inputClass}
-                                    style={pixelBodyStyle}
-                                    value={data.place_name}
-                                    onChange={(e) => setData('place_name', e.target.value)}
-                                    placeholder="e.g. CCIS Building, CSU Main Campus"
+                                <PlacePicker
+                                    placeName={data.place_name}
+                                    hasCoords={data.latitude !== null}
+                                    onPick={(p) => setData((prev) => ({ ...prev, ...p }))}
+                                    error={errors.place_name}
                                 />
-                                {errors.place_name && (
-                                    <p className={errorClass} style={pixelBodyStyle}>
-                                        {errors.place_name}
-                                    </p>
-                                )}
                             </div>
 
                             <div>

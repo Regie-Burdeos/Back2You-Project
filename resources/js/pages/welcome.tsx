@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 type SharedProps = {
     auth?: {
@@ -9,7 +10,6 @@ type SharedProps = {
     };
 };
 
-/* Custom Bigger Retro-Cute Back2You SVG Logo */
 function Back2YouLogo({ className = 'h-12 w-12' }: { className?: string }) {
     return (
         <svg
@@ -19,9 +19,7 @@ function Back2YouLogo({ className = 'h-12 w-12' }: { className?: string }) {
             className={className}
             aria-hidden="true"
         >
-            {/* Hard Offset Shadow */}
             <rect x="10" y="12" width="62" height="60" rx="18" fill="#18181b" />
-            {/* Main Rounded Badge */}
             <rect
                 x="6"
                 y="7"
@@ -32,7 +30,6 @@ function Back2YouLogo({ className = 'h-12 w-12' }: { className?: string }) {
                 stroke="#18181b"
                 strokeWidth="4"
             />
-            {/* Location Pin + Return Arrow */}
             <path
                 d="M37 19C28.7 19 22 25.4 22 33.4C22 44.1 37 56 37 56C37 56 52 44.1 52 33.4C52 25.4 45.3 19 37 19Z"
                 fill="#ff8fab"
@@ -40,7 +37,6 @@ function Back2YouLogo({ className = 'h-12 w-12' }: { className?: string }) {
                 strokeWidth="3.8"
                 strokeLinejoin="round"
             />
-            {/* Cute Smiley / Return Circle Inside Pin */}
             <circle
                 cx="37"
                 cy="33"
@@ -57,7 +53,6 @@ function Back2YouLogo({ className = 'h-12 w-12' }: { className?: string }) {
                 strokeWidth="2.2"
                 strokeLinecap="round"
             />
-            {/* Tiny Sparkle */}
             <path
                 d="M57 14L58.6 18.4L63 20L58.6 21.6L57 26L55.4 21.6L51 20L55.4 18.4L57 14Z"
                 fill="#c09dff"
@@ -69,7 +64,6 @@ function Back2YouLogo({ className = 'h-12 w-12' }: { className?: string }) {
     );
 }
 
-/* Cute 4-point Sparkle Icon */
 function Sparkle({ className = 'w-7 h-7' }: { className?: string }) {
     return (
         <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
@@ -84,6 +78,7 @@ function Sparkle({ className = 'w-7 h-7' }: { className?: string }) {
 export default function Welcome() {
     const { auth } = usePage<SharedProps>().props;
     const isLoggedIn = Boolean(auth?.user);
+    const [menuOpen, setMenuOpen] = useState(false);
 
     const gridBg = {
         backgroundColor: '#ffb3c1',
@@ -106,6 +101,33 @@ export default function Welcome() {
         textShadow: '5px 5px 0px #18181b',
     };
 
+    const desktopLinks = [
+        { label: 'Lost', href: '/reports?type=lost', hover: 'hover:bg-[#ffd6e0]' },
+        { label: 'Found', href: '/reports?type=found', hover: 'hover:bg-[#b8f2e6]' },
+        { label: 'Map', href: '/map', hover: 'hover:bg-[#a5f3fc]' },
+        { label: 'Story', href: '/story', hover: 'hover:bg-[#fff3b0]' },
+        {
+            label: isLoggedIn ? 'Dashboard' : 'Profile',
+            href: isLoggedIn ? '/dashboard' : '/login',
+            hover: 'hover:bg-[#e2d4ff]',
+        },
+    ];
+
+    const mobileLinks = [
+        { label: 'Home', href: '/', color: 'bg-[#ffe066]' },
+        { label: 'Lost', href: '/reports?type=lost', color: 'bg-[#ffd6e0]' },
+        { label: 'Report Lost', href: '/reports/create?type=lost', color: 'bg-[#ffd6e0]' },
+        { label: 'Found', href: '/reports?type=found', color: 'bg-[#b8f2e6]' },
+        { label: 'Report Found', href: '/reports/create?type=found', color: 'bg-[#b8f2e6]' },
+        { label: 'Map', href: '/map', color: 'bg-[#a5f3fc]' },
+        { label: 'Story', href: '/story', color: 'bg-[#fff3b0]' },
+        {
+            label: isLoggedIn ? 'Dashboard' : 'Profile',
+            href: isLoggedIn ? '/dashboard' : '/login',
+            color: 'bg-[#e2d4ff]',
+        },
+    ];
+
     return (
         <>
             <Head title="Back2You — Find & Recover With Ease">
@@ -118,12 +140,10 @@ export default function Welcome() {
             </Head>
 
             <div className="min-h-screen flex flex-col text-[#18181b]" style={{ ...gridBg, ...pixelBody }}>
-                {/* Header / Navbar */}
                 <header className="w-full bg-[#fff9fb]/95 backdrop-blur-sm border-b-[3px] border-[#18181b] sticky top-0 z-50">
-                    <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
-                        {/* Left: Bigger Custom Logo */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
                         <Link href="/" className="flex items-center gap-3 shrink-0 group">
-                            <Back2YouLogo className="h-14 w-14 group-hover:-rotate-3 group-hover:scale-105 transition" />
+                            <Back2YouLogo className="h-12 w-12 sm:h-14 sm:w-14 group-hover:-rotate-3 group-hover:scale-105 transition" />
                             <div className="leading-none">
                                 <span
                                     className="block text-lg sm:text-xl tracking-tight text-[#ff6b35]"
@@ -136,7 +156,7 @@ export default function Welcome() {
                                     Back2You
                                 </span>
                                 <span
-                                    className="mt-1.5 inline-block rounded-full bg-[#c09dff] border-[1.5px] border-[#18181b] px-2 py-0.5 text-[9px] uppercase tracking-wider text-[#18181b]"
+                                    className="mt-1.5 inline-block rounded-full bg-[#c09dff] border-[1.5px] border-[#18181b] px-2 py-0.5 text-[8px] sm:text-[9px] uppercase tracking-wider text-[#18181b]"
                                     style={pixelDisplay}
                                 >
                                     Campus Lost &amp; Found
@@ -144,9 +164,8 @@ export default function Welcome() {
                             </div>
                         </Link>
 
-                        {/* Center-Right: Navigation Links */}
                         <nav
-                            className="hidden md:flex items-center gap-1.5 text-lg tracking-wide text-[#18181b]"
+                            className="hidden xl:flex items-center gap-1.5 text-lg tracking-wide text-[#18181b]"
                             style={pixelBody}
                         >
                             <Link
@@ -155,40 +174,18 @@ export default function Welcome() {
                             >
                                 Home
                             </Link>
-                            <Link
-                                href="/reports?type=lost"
-                                className="px-3.5 py-1 rounded-full hover:bg-[#ffd6e0] border-2 border-transparent hover:border-[#18181b] transition"
-                            >
-                                Lost
-                            </Link>
-                            <Link
-                                href="/reports/create?type=lost"
-                                className="px-3.5 py-1 rounded-full hover:bg-[#ffd6e0] border-2 border-transparent hover:border-[#18181b] transition"
-                            >
-                                Report Lost
-                            </Link>
-                            <Link
-                                href="/reports?type=found"
-                                className="px-3.5 py-1 rounded-full hover:bg-[#b8f2e6] border-2 border-transparent hover:border-[#18181b] transition"
-                            >
-                                Found
-                            </Link>
-                            <Link
-                                href="/reports/create?type=found"
-                                className="px-3.5 py-1 rounded-full hover:bg-[#b8f2e6] border-2 border-transparent hover:border-[#18181b] transition"
-                            >
-                                Report Found
-                            </Link>
-                            <Link
-                                href={isLoggedIn ? '/dashboard' : '/login'}
-                                className="px-3.5 py-1 rounded-full hover:bg-[#e2d4ff] border-2 border-transparent hover:border-[#18181b] transition"
-                            >
-                                Profile
-                            </Link>
+                            {desktopLinks.map((link) => (
+                                <Link
+                                    key={link.label}
+                                    href={link.href}
+                                    className={`px-3.5 py-1 rounded-full ${link.hover} border-2 border-transparent hover:border-[#18181b] transition`}
+                                >
+                                    {link.label}
+                                </Link>
+                            ))}
                         </nav>
 
-                        {/* Far Right: Auth Button */}
-                        <div className="flex items-center gap-2.5 shrink-0" style={pixelBody}>
+                        <div className="hidden xl:flex items-center gap-2.5 shrink-0" style={pixelBody}>
                             {isLoggedIn ? (
                                 <Link
                                     href="/logout"
@@ -215,13 +212,70 @@ export default function Welcome() {
                                 </>
                             )}
                         </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen((open) => !open)}
+                            aria-expanded={menuOpen}
+                            aria-label="Toggle menu"
+                            className="xl:hidden rounded-xl border-[3px] border-[#18181b] bg-[#ffe066] px-4 py-2 text-[10px] uppercase text-[#18181b] shadow-[3px_3px_0px_#18181b] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#18181b]"
+                            style={pixelDisplay}
+                        >
+                            {menuOpen ? 'Close' : 'Menu'}
+                        </button>
                     </div>
+
+                    {menuOpen && (
+                        <div className="xl:hidden border-t-[3px] border-[#18181b] bg-[#fff9fb]">
+                            <nav
+                                className="max-w-7xl mx-auto flex flex-col gap-2 px-4 sm:px-6 py-4 text-xl"
+                                style={pixelBody}
+                            >
+                                {mobileLinks.map((link) => (
+                                    <Link
+                                        key={link.label}
+                                        href={link.href}
+                                        onClick={() => setMenuOpen(false)}
+                                        className={`rounded-xl border-2 border-[#18181b] px-4 py-2 shadow-[2px_2px_0px_#18181b] ${link.color}`}
+                                    >
+                                        {link.label}
+                                    </Link>
+                                ))}
+
+                                <div className="mt-2 flex flex-wrap gap-2 border-t-2 border-dashed border-[#18181b]/30 pt-4">
+                                    {isLoggedIn ? (
+                                        <Link
+                                            href="/logout"
+                                            method="post"
+                                            as="button"
+                                            className="rounded-xl border-2 border-[#18181b] bg-[#ff8fab] px-5 py-2 text-xl shadow-[2px_2px_0px_#18181b]"
+                                        >
+                                            Sign Out
+                                        </Link>
+                                    ) : (
+                                        <>
+                                            <Link
+                                                href="/login"
+                                                className="rounded-xl border-2 border-[#18181b] bg-white px-5 py-2 text-xl shadow-[2px_2px_0px_#18181b]"
+                                            >
+                                                Log in
+                                            </Link>
+                                            <Link
+                                                href="/register"
+                                                className="rounded-xl border-2 border-[#18181b] bg-[#18181b] px-5 py-2 text-xl text-white shadow-[2px_2px_0px_#c09dff]"
+                                            >
+                                                Register
+                                            </Link>
+                                        </>
+                                    )}
+                                </div>
+                            </nav>
+                        </div>
+                    )}
                 </header>
 
-                {/* Hero & Main Content */}
                 <main className="flex-1">
-                    <section className="max-w-7xl mx-auto px-6 py-14 md:py-20 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-                        {/* Left Column: Pixel Headline */}
+                    <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-20 grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
                         <div className="md:col-span-7 relative space-y-5">
                             <Sparkle className="hidden sm:block absolute -top-6 right-16 w-8 h-8" />
                             <Sparkle className="hidden sm:block absolute bottom-20 -left-4 w-6 h-6" />
@@ -235,7 +289,7 @@ export default function Welcome() {
                                 <span>ALWAYS HELPFUL</span>
                             </div>
 
-                            <h1 className="text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.28] uppercase">
+                            <h1 className="text-3xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.28] uppercase">
                                 <span className="block text-white" style={bubbleShadow}>
                                     Find &amp;
                                 </span>
@@ -251,7 +305,6 @@ export default function Welcome() {
                                 Lost your ID, keys, or tumbler on campus? Report it here in seconds—or post an item you found so it gets right back to its owner!
                             </p>
 
-                            {/* Retro Barcode & Label Strip */}
                             <div className="flex flex-wrap items-center gap-4 pt-1">
                                 <div className="bg-white border-2 border-[#18181b] px-4 py-2 shadow-[3px_3px_0px_#18181b] flex items-center gap-3">
                                     <div className="flex items-end gap-[2px] h-7" aria-hidden="true">
@@ -277,7 +330,6 @@ export default function Welcome() {
                             </div>
                         </div>
 
-                        {/* Right Column: Action Buttons + Aligned Category Cards */}
                         <div className="md:col-span-5 flex flex-col items-stretch md:items-center gap-6">
                             <div className="w-full max-w-sm rounded-3xl bg-[#fff9fb] border-[3px] border-[#18181b] p-5 shadow-[6px_6px_0px_#18181b] space-y-4">
                                 <Link
@@ -295,7 +347,7 @@ export default function Welcome() {
                                             Report a missing item →
                                         </span>
                                     </div>
-                                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white border-2 border-[#18181b] text-2xl group-hover:rotate-6 transition">
+                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white border-2 border-[#18181b] text-2xl group-hover:rotate-6 transition">
                                         📋
                                     </span>
                                 </Link>
@@ -315,16 +367,23 @@ export default function Welcome() {
                                             Post an item you found →
                                         </span>
                                     </div>
-                                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white border-2 border-[#18181b] text-2xl group-hover:-rotate-6 transition">
+                                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white border-2 border-[#18181b] text-2xl group-hover:-rotate-6 transition">
                                         🔎
                                     </span>
                                 </Link>
+
+                                <Link
+                                    href="/story"
+                                    className="group flex items-center justify-between px-5 py-3 rounded-2xl bg-[#c09dff] hover:bg-[#b388ff] border-[3px] border-[#18181b] text-[#18181b] shadow-[4px_4px_0px_#18181b] hover:-translate-y-0.5 transition"
+                                >
+                                    <span className="text-lg">Read the story of a lost item →</span>
+                                    <span className="text-2xl group-hover:rotate-6 transition">📖</span>
+                                </Link>
                             </div>
 
-                            {/* Straightened Category Cards */}
                             <div className="grid grid-cols-3 gap-3 w-full max-w-sm">
                                 <Link
-                                    href="/reports?type=lost"
+                                    href="/reports?category=Electronics"
                                     className="group rounded-2xl bg-white border-2 border-[#18181b] p-3 text-center shadow-[3px_3px_0px_#18181b] hover:-translate-y-0.5 transition"
                                 >
                                     <div className="rounded-xl bg-[#ffe066] border-2 border-[#18181b] py-2 text-2xl mb-2">
@@ -335,18 +394,18 @@ export default function Welcome() {
                                     </p>
                                 </Link>
                                 <Link
-                                    href="/reports?type=found"
+                                    href="/reports?category=ID%20%2F%20Cards"
                                     className="group rounded-2xl bg-white border-2 border-[#18181b] p-3 text-center shadow-[3px_3px_0px_#18181b] hover:-translate-y-0.5 transition"
                                 >
                                     <div className="rounded-xl bg-[#c09dff] border-2 border-[#18181b] py-2 text-2xl mb-2">
                                         🪪
                                     </div>
                                     <p className="text-[9px] uppercase text-[#18181b]" style={pixelDisplay}>
-                                        IDs &amp; Keys
+                                        IDs &amp; Cards
                                     </p>
                                 </Link>
                                 <Link
-                                    href="/reports?type=lost"
+                                    href="/reports?category=Bag"
                                     className="group rounded-2xl bg-white border-2 border-[#18181b] p-3 text-center shadow-[3px_3px_0px_#18181b] hover:-translate-y-0.5 transition"
                                 >
                                     <div className="rounded-xl bg-[#a5f3fc] border-2 border-[#18181b] py-2 text-2xl mb-2">
@@ -360,8 +419,7 @@ export default function Welcome() {
                         </div>
                     </section>
 
-                    {/* How It Works Section */}
-                    <section className="max-w-7xl mx-auto px-6 pb-20">
+                    <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
                         <div className="text-center mb-10">
                             <span
                                 className="inline-block px-4 py-1.5 rounded-full bg-[#ffe066] border-2 border-[#18181b] shadow-[2px_2px_0px_#18181b] text-[10px] uppercase tracking-widest mb-4"
@@ -370,7 +428,7 @@ export default function Welcome() {
                                 Easy Peasy
                             </span>
                             <h2
-                                className="text-2xl sm:text-3xl uppercase text-white leading-snug"
+                                className="text-xl sm:text-3xl uppercase text-white leading-snug"
                                 style={{
                                     ...pixelDisplay,
                                     WebkitTextStroke: '1.5px #18181b',
@@ -430,10 +488,8 @@ export default function Welcome() {
                     </section>
                 </main>
 
-                {/* Footer */}
                 <footer className="bg-[#fff9fb] border-t-[3px] border-[#18181b]">
-                    <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-2 sm:grid-cols-4 gap-8 text-lg text-[#3f3f46]">
-                        {/* Brand */}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-2 sm:grid-cols-4 gap-8 text-lg text-[#3f3f46]">
                         <div className="col-span-2 sm:col-span-1 flex flex-col gap-2.5">
                             <div className="flex items-center gap-2.5">
                                 <Back2YouLogo className="h-11 w-11" />
@@ -446,7 +502,6 @@ export default function Welcome() {
                             </p>
                         </div>
 
-                        {/* Site */}
                         <div>
                             <h4 className="text-xs uppercase text-[#18181b] mb-2.5" style={pixelDisplay}>
                                 Site
@@ -456,10 +511,11 @@ export default function Welcome() {
                                 <li><Link href="/reports/create?type=lost" className="hover:underline">Report Lost</Link></li>
                                 <li><Link href="/reports?type=found" className="hover:underline">Found</Link></li>
                                 <li><Link href="/reports/create?type=found" className="hover:underline">Report Found</Link></li>
+                                <li><Link href="/map" className="hover:underline">Map</Link></li>
+                                <li><Link href="/story" className="hover:underline">Story</Link></li>
                             </ul>
                         </div>
 
-                        {/* Help */}
                         <div>
                             <h4 className="text-xs uppercase text-[#18181b] mb-2.5" style={pixelDisplay}>
                                 Help
@@ -471,20 +527,19 @@ export default function Welcome() {
                             </ul>
                         </div>
 
-                        {/* Contact */}
                         <div>
                             <h4 className="text-xs uppercase text-[#18181b] mb-2.5" style={pixelDisplay}>
                                 Contact
                             </h4>
                             <ul className="space-y-1">
-                                <li>support@back2you.local</li>
+                                <li className="break-words">support@back2you.local</li>
                                 <li>Butuan City, Philippines</li>
                             </ul>
                         </div>
                     </div>
 
                     <div
-                        className="border-t-2 border-[#18181b] bg-[#ffe066] py-3.5 text-center text-[10px] text-[#18181b]"
+                        className="border-t-2 border-[#18181b] bg-[#ffe066] py-3.5 px-4 text-center text-[10px] text-[#18181b]"
                         style={pixelDisplay}
                     >
                         © 2026 Back2You — All Rights Reserved

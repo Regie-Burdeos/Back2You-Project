@@ -1,3 +1,4 @@
+import PlacePicker from '@/components/place-picker';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEventHandler } from 'react';
@@ -23,6 +24,10 @@ type Report = {
     photo_path: string | null;
     event_date: string;
     place_name: string;
+    latitude: number | string | null;
+    longitude: number | string | null;
+    osm_type: string | null;
+    osm_id: number | null;
     private_detail: string | null;
     status: string;
 };
@@ -42,6 +47,16 @@ const bodyFontStyle = {
     fontFamily: '"VT323", monospace',
 };
 
+const toNumber = (value: number | string | null): number | null => {
+    if (value === null || value === '') {
+        return null;
+    }
+
+    const parsed = Number(value);
+
+    return Number.isNaN(parsed) ? null : parsed;
+};
+
 export default function Edit({ report }: { report: Report }) {
     const { data, setData, post, processing, errors } = useForm<{
         _method: string;
@@ -52,6 +67,11 @@ export default function Edit({ report }: { report: Report }) {
         photo: File | null;
         event_date: string;
         place_name: string;
+        place_id: number | null;
+        latitude: number | null;
+        longitude: number | null;
+        osm_type: string | null;
+        osm_id: number | null;
         private_detail: string;
         status: string;
     }>({
@@ -63,13 +83,17 @@ export default function Edit({ report }: { report: Report }) {
         photo: null,
         event_date: report.event_date.split('T')[0],
         place_name: report.place_name,
+        place_id: null,
+        latitude: toNumber(report.latitude),
+        longitude: toNumber(report.longitude),
+        osm_type: report.osm_type,
+        osm_id: report.osm_id,
         private_detail: report.private_detail ?? '',
         status: report.status,
     });
 
     const submit: FormEventHandler = (e) => {
         e.preventDefault();
-        // Browsers can't send files with PUT, so we post and pretend it is PUT
         post(`/reports/${report.id}`, { forceFormData: true });
     };
 
@@ -89,7 +113,6 @@ export default function Edit({ report }: { report: Report }) {
                 style={gridBackgroundStyle}
             >
                 <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-                    {/* Back Navigation */}
                     <div>
                         <Link
                             href={`/reports/${report.id}`}
@@ -100,7 +123,6 @@ export default function Edit({ report }: { report: Report }) {
                         </Link>
                     </div>
 
-                    {/* Form Card */}
                     <section className="rounded-xl border-[3px] border-neutral-950 bg-[#fffaf2] p-5 shadow-[6px_6px_0px_#0a0a0a] sm:p-6">
                         <div className="mb-6 border-b-2 border-dashed border-neutral-950/25 pb-4">
                             <span
@@ -122,10 +144,7 @@ export default function Edit({ report }: { report: Report }) {
 
                         <form onSubmit={submit} className="space-y-5">
                             <div>
-                                <label
-                                    className={labelClass}
-                                    style={pixelFontStyle}
-                                >
+                                <label className={labelClass} style={pixelFontStyle}>
                                     This item was
                                 </label>
                                 <div className="flex gap-3">
@@ -135,9 +154,7 @@ export default function Edit({ report }: { report: Report }) {
                                             <button
                                                 key={t}
                                                 type="button"
-                                                onClick={() =>
-                                                    setData('type', t)
-                                                }
+                                                onClick={() => setData('type', t)}
                                                 className={`flex-1 rounded-xl border-[3px] border-neutral-950 px-4 py-3 text-xs uppercase transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] ${
                                                     isActive
                                                         ? t === 'lost'
@@ -153,45 +170,31 @@ export default function Edit({ report }: { report: Report }) {
                                     })}
                                 </div>
                                 {errors.type && (
-                                    <p
-                                        className={errorClass}
-                                        style={bodyFontStyle}
-                                    >
+                                    <p className={errorClass} style={bodyFontStyle}>
                                         {errors.type}
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label
-                                    className={labelClass}
-                                    style={pixelFontStyle}
-                                >
+                                <label className={labelClass} style={pixelFontStyle}>
                                     Item name
                                 </label>
                                 <input
                                     className={inputClass}
                                     style={bodyFontStyle}
                                     value={data.title}
-                                    onChange={(e) =>
-                                        setData('title', e.target.value)
-                                    }
+                                    onChange={(e) => setData('title', e.target.value)}
                                 />
                                 {errors.title && (
-                                    <p
-                                        className={errorClass}
-                                        style={bodyFontStyle}
-                                    >
+                                    <p className={errorClass} style={bodyFontStyle}>
                                         {errors.title}
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label
-                                    className={labelClass}
-                                    style={pixelFontStyle}
-                                >
+                                <label className={labelClass} style={pixelFontStyle}>
                                     Description
                                 </label>
                                 <textarea
@@ -199,15 +202,10 @@ export default function Edit({ report }: { report: Report }) {
                                     style={bodyFontStyle}
                                     rows={4}
                                     value={data.description}
-                                    onChange={(e) =>
-                                        setData('description', e.target.value)
-                                    }
+                                    onChange={(e) => setData('description', e.target.value)}
                                 />
                                 {errors.description && (
-                                    <p
-                                        className={errorClass}
-                                        style={bodyFontStyle}
-                                    >
+                                    <p className={errorClass} style={bodyFontStyle}>
                                         {errors.description}
                                     </p>
                                 )}
@@ -215,23 +213,16 @@ export default function Edit({ report }: { report: Report }) {
 
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <label
-                                        className={labelClass}
-                                        style={pixelFontStyle}
-                                    >
+                                    <label className={labelClass} style={pixelFontStyle}>
                                         Category
                                     </label>
                                     <select
                                         className={inputClass}
                                         style={bodyFontStyle}
                                         value={data.category}
-                                        onChange={(e) =>
-                                            setData('category', e.target.value)
-                                        }
+                                        onChange={(e) => setData('category', e.target.value)}
                                     >
-                                        <option value="">
-                                            Select a category
-                                        </option>
+                                        <option value="">Select a category</option>
                                         {categories.map((c) => (
                                             <option key={c} value={c}>
                                                 {c}
@@ -239,44 +230,26 @@ export default function Edit({ report }: { report: Report }) {
                                         ))}
                                     </select>
                                     {errors.category && (
-                                        <p
-                                            className={errorClass}
-                                            style={bodyFontStyle}
-                                        >
+                                        <p className={errorClass} style={bodyFontStyle}>
                                             {errors.category}
                                         </p>
                                     )}
                                 </div>
 
                                 <div>
-                                    <label
-                                        className={labelClass}
-                                        style={pixelFontStyle}
-                                    >
+                                    <label className={labelClass} style={pixelFontStyle}>
                                         Date
                                     </label>
                                     <input
                                         type="date"
                                         className={inputClass}
                                         style={bodyFontStyle}
-                                        max={
-                                            new Date()
-                                                .toISOString()
-                                                .split('T')[0]
-                                        }
+                                        max={new Date().toISOString().split('T')[0]}
                                         value={data.event_date}
-                                        onChange={(e) =>
-                                            setData(
-                                                'event_date',
-                                                e.target.value,
-                                            )
-                                        }
+                                        onChange={(e) => setData('event_date', e.target.value)}
                                     />
                                     {errors.event_date && (
-                                        <p
-                                            className={errorClass}
-                                            style={bodyFontStyle}
-                                        >
+                                        <p className={errorClass} style={bodyFontStyle}>
                                             {errors.event_date}
                                         </p>
                                     )}
@@ -284,39 +257,23 @@ export default function Edit({ report }: { report: Report }) {
                             </div>
 
                             <div>
-                                <label
-                                    className={labelClass}
-                                    style={pixelFontStyle}
-                                >
+                                <label className={labelClass} style={pixelFontStyle}>
                                     Place
                                 </label>
-                                <input
-                                    className={inputClass}
-                                    style={bodyFontStyle}
-                                    value={data.place_name}
-                                    onChange={(e) =>
-                                        setData('place_name', e.target.value)
-                                    }
+                                <PlacePicker
+                                    placeName={data.place_name}
+                                    hasCoords={data.latitude !== null}
+                                    onPick={(p) => setData((prev) => ({ ...prev, ...p }))}
+                                    error={errors.place_name}
                                 />
-                                {errors.place_name && (
-                                    <p
-                                        className={errorClass}
-                                        style={bodyFontStyle}
-                                    >
-                                        {errors.place_name}
-                                    </p>
-                                )}
                             </div>
 
                             <div>
-                                <label
-                                    className={labelClass}
-                                    style={pixelFontStyle}
-                                >
+                                <label className={labelClass} style={pixelFontStyle}>
                                     Photo (leave empty to keep the current one)
                                 </label>
                                 {report.photo_path && (
-                                    <div className="mb-3 overflow-hidden rounded-xl border-2 border-neutral-950 bg-[#ffeef5] shadow-[3px_3px_0px_#0a0a0a] w-fit">
+                                    <div className="mb-3 w-fit overflow-hidden rounded-xl border-2 border-neutral-950 bg-[#ffeef5] shadow-[3px_3px_0px_#0a0a0a]">
                                         <img
                                             src={`/storage/${report.photo_path}`}
                                             alt={report.title}
@@ -329,74 +286,47 @@ export default function Edit({ report }: { report: Report }) {
                                     accept="image/*"
                                     className={`${inputClass} file:mr-3 file:rounded-lg file:border-2 file:border-neutral-950 file:bg-[#c4b5fd] file:px-3 file:py-1 file:text-base file:uppercase file:text-neutral-950`}
                                     style={bodyFontStyle}
-                                    onChange={(e) =>
-                                        setData(
-                                            'photo',
-                                            e.target.files?.[0] ?? null,
-                                        )
-                                    }
+                                    onChange={(e) => setData('photo', e.target.files?.[0] ?? null)}
                                 />
                                 {errors.photo && (
-                                    <p
-                                        className={errorClass}
-                                        style={bodyFontStyle}
-                                    >
+                                    <p className={errorClass} style={bodyFontStyle}>
                                         {errors.photo}
                                     </p>
                                 )}
                             </div>
 
                             <div className="rounded-xl border-2 border-neutral-950 bg-[#f4f1ff] p-4">
-                                <label
-                                    className={labelClass}
-                                    style={pixelFontStyle}
-                                >
+                                <label className={labelClass} style={pixelFontStyle}>
                                     Secret detail (optional)
                                 </label>
                                 <input
                                     className={inputClass}
                                     style={bodyFontStyle}
                                     value={data.private_detail}
-                                    onChange={(e) =>
-                                        setData(
-                                            'private_detail',
-                                            e.target.value,
-                                        )
-                                    }
+                                    onChange={(e) => setData('private_detail', e.target.value)}
                                 />
                                 {errors.private_detail && (
-                                    <p
-                                        className={errorClass}
-                                        style={bodyFontStyle}
-                                    >
+                                    <p className={errorClass} style={bodyFontStyle}>
                                         {errors.private_detail}
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label
-                                    className={labelClass}
-                                    style={pixelFontStyle}
-                                >
+                                <label className={labelClass} style={pixelFontStyle}>
                                     Status
                                 </label>
                                 <select
                                     className={inputClass}
                                     style={bodyFontStyle}
                                     value={data.status}
-                                    onChange={(e) =>
-                                        setData('status', e.target.value)
-                                    }
+                                    onChange={(e) => setData('status', e.target.value)}
                                 >
                                     <option value="open">Open</option>
                                     <option value="returned">Returned</option>
                                 </select>
                                 {errors.status && (
-                                    <p
-                                        className={errorClass}
-                                        style={bodyFontStyle}
-                                    >
+                                    <p className={errorClass} style={bodyFontStyle}>
                                         {errors.status}
                                     </p>
                                 )}
