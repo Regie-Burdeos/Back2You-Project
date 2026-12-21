@@ -1,3 +1,4 @@
+import ClaimBox from '@/components/claim-box';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 
@@ -14,6 +15,25 @@ type Report = {
     status: string;
     precipitation_mm: number | null;
     user: { id: number; name: string };
+};
+
+type MyReport = { id: number; title: string };
+
+type Claim = {
+    id: number;
+    lost_report_id: number;
+    found_report_id: number;
+    status: 'pending' | 'claimed' | 'confirmed' | 'rejected';
+    claim_answer: string | null;
+    claimed_by: 'owner' | 'finder';
+};
+
+type Props = {
+    report: Report;
+    can_claim: boolean;
+    claim_mode: 'owner' | 'finder';
+    my_reports: MyReport[];
+    my_claim: Claim | null;
 };
 
 const gridBackgroundStyle = {
@@ -38,7 +58,7 @@ function weatherLabel(mm: number | null) {
     return `Heavy rain (${mm} mm of rain)`;
 }
 
-export default function Show({ report }: { report: Report }) {
+export default function Show({ report, can_claim, claim_mode, my_reports, my_claim }: Props) {
     const { auth } = usePage<{ auth: { user: { id: number } } }>().props;
     const isOwner = auth.user.id === report.user_id;
 
@@ -57,7 +77,6 @@ export default function Show({ report }: { report: Report }) {
                 style={gridBackgroundStyle}
             >
                 <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-                    {/* Back Navigation */}
                     <div>
                         <Link
                             href="/reports"
@@ -68,7 +87,6 @@ export default function Show({ report }: { report: Report }) {
                         </Link>
                     </div>
 
-                    {/* Main Details Card */}
                     <article className="overflow-hidden rounded-xl border-[3px] border-neutral-950 bg-[#fffaf2] shadow-[6px_6px_0px_#0a0a0a]">
                         {report.photo_path ? (
                             <div className="border-b-[3px] border-neutral-950 bg-[#ffeef5]">
@@ -88,7 +106,6 @@ export default function Show({ report }: { report: Report }) {
                         )}
 
                         <div className="space-y-5 p-5 sm:p-6">
-                            {/* Badges + Title */}
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
                                     <span
@@ -120,7 +137,6 @@ export default function Show({ report }: { report: Report }) {
                                 </h1>
                             </div>
 
-                            {/* Description */}
                             <div className="rounded-xl border-2 border-neutral-950 bg-[#fff5f8] p-4">
                                 <p
                                     className="whitespace-pre-line text-xl leading-relaxed text-neutral-800"
@@ -130,7 +146,6 @@ export default function Show({ report }: { report: Report }) {
                                 </p>
                             </div>
 
-                            {/* Metadata Grid */}
                             <dl className="grid gap-3 sm:grid-cols-2">
                                 <div className="rounded-xl border-2 border-neutral-950 bg-[#f4f1ff] p-3.5">
                                     <dt
@@ -223,7 +238,15 @@ export default function Show({ report }: { report: Report }) {
                                 </div>
                             </dl>
 
-                            {/* Owner Actions */}
+                            {can_claim && (
+                                <ClaimBox
+                                    reportId={report.id}
+                                    mode={claim_mode}
+                                    myReports={my_reports}
+                                    claim={my_claim}
+                                />
+                            )}
+
                             {isOwner && (
                                 <div className="flex flex-wrap gap-3 border-t-2 border-dashed border-neutral-950/25 pt-4">
                                     <Link

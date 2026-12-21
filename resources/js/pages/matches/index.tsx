@@ -20,6 +20,9 @@ type Match = {
     status: 'pending' | 'claimed' | 'confirmed' | 'rejected';
     role: 'owner' | 'finder';
     claim_answer: string | null;
+    claimed_by: 'owner' | 'finder';
+    returned_at: string | null;
+    found_place: string;
     mine: Report;
     other: Report;
     contact: { name: string; email: string } | null;
@@ -114,6 +117,9 @@ function Actions({ match }: { match: Match }) {
         claim_answer: '',
     });
 
+    const isOwner = match.role === 'owner';
+    const iAmClaimer = match.claimed_by === match.role;
+
     const claim: FormEventHandler = (e) => {
         e.preventDefault();
         post(`/matches/${match.id}/claim`, {
@@ -125,11 +131,17 @@ function Actions({ match }: { match: Match }) {
     const decide = (action: 'confirm' | 'reject') => {
         const text =
             action === 'confirm'
-                ? 'Confirm that this person is the real owner? Both reports will be marked as returned.'
-                : 'Reject this answer?';
+                ? "Confirm that this person is telling the truth? You will both see each other's contact details."
+                : 'Reject this message?';
 
         if (confirm(text)) {
             router.post(`/matches/${match.id}/${action}`, {}, { preserveScroll: true });
+        }
+    };
+
+    const handOver = () => {
+        if (confirm('Mark this item as returned? Only do this after the handover.')) {
+            router.post(`/matches/${match.id}/returned`, {}, { preserveScroll: true });
         }
     };
 
@@ -137,83 +149,75 @@ function Actions({ match }: { match: Match }) {
         'mt-4 rounded-xl border-[3px] border-neutral-950 p-4 text-xl shadow-[4px_4px_0px_#0a0a0a]';
 
     if (match.status === 'confirmed') {
-        return (
-            <div className={`${box} bg-[#e6fff6] text-neutral-950`} style={pixelBodyStyle}>
-                <p className="text-xs uppercase text-neutral-950" style={pixelHeadingStyle}>
-                    Item returned! Contact details:
-                </p>
-                {match.contact ? (
-                    <p className="mt-2 text-xl font-medium">
-                        {match.contact.name} &middot; {match.contact.email}
-                    </p>
-                ) : (
-                    <p className="mt-2 text-neutral-600">Contact details are not available.</p>
-                )}
-                <p className="mt-2 text-lg text-neutral-600">
-                    Please meet in a safe, public place on campus.
-                </p>
-            </div>
-        );
-    }
-
-    if (match.role === 'owner') {
-        if (match.status === 'claimed') {
+        if (match.returned_at) {
             return (
-                <div className={`${box} bg-[#f4f1ff] text-neutral-950`} style={pixelBodyStyle}>
-                    <p className="text-xl font-medium">
-                        Waiting for the finder to check your answer.
+                <div className={`${box} bg-[#e6fff6] text-neutral-950`} style={pixelBodyStyle}>
+                    <p className="text-xs uppercase text-neutral-950" style={pixelHeadingStyle}>
+                        Item returned
                     </p>
-                    <p className="mt-2 text-lg text-neutral-700">
-                        Your answer: {match.claim_answer}
+                    <p className="mt-2 text-xl">
+                        This item is back with its owner. Thank you for using Back2You!
                     </p>
                 </div>
             );
         }
 
         return (
-            <form
-                onSubmit={claim}
-                className={`${box} bg-[#fff5f8] text-neutral-950`}
-                style={pixelBodyStyle}
-            >
-                {match.status === 'rejected' && (
-                    <p className="mb-3 rounded-lg border-2 border-neutral-950 bg-[#ff9eb5] px-3 py-1.5 text-lg text-neutral-950">
-                        The finder could not verify your last answer. You can try again with more details.
+            <div className={`${box} bg-[#e6fff6] text-neutral-950`} style={pixelBodyStyle}>
+                <p className="text-xs uppercase text-neutral-950" style={pixelHeadingStyle}>
+                    Confirmed! Contact details:
+                </p>
+                {match.contact ? (
+                    <p className="mt-2 break-words text-xl font-medium">
+                        {match.contact.name} &middot; {match.contact.email}
                     </p>
+                ) : (
+                    <p className="mt-2 text-neutral-600">Contact details are not available.</p>
                 )}
-                <label className="mb-2 block text-xl text-neutral-950">
-                    Is this yours? Describe something only the owner would know.
-                </label>
-                <textarea
-                    rows={3}
-                    value={data.claim_answer}
-                    onChange={(e) => setData('claim_answer', e.target.value)}
-                    className="w-full rounded-xl border-2 border-neutral-950 bg-white px-3.5 py-2 text-xl text-neutral-950 placeholder:text-neutral-400 shadow-[3px_3px_0px_#0a0a0a] focus:border-[#ff5a1f] focus:outline-none"
-                    placeholder="e.g. A blue sticker inside, a small tear on the left corner"
-                />
-                {errors.claim_answer && (
-                    <p className="mt-2 inline-block rounded-md border-2 border-neutral-950 bg-[#ff9eb5] px-2.5 py-0.5 text-base text-neutral-950">
-                        {errors.claim_answer}
-                    </p>
-                )}
+                <p className="mt-3 text-lg text-neutral-700">
+                    The item was found near: {match.found_place}
+                </p>
+                <p className="text-lg text-neutral-600">
+                    Meet in a safe, public place on campus, ideally in daylight.
+                </p>
                 <button
-                    type="submit"
-                    disabled={processing}
-                    className="mt-3 rounded-xl border-[3px] border-neutral-950 bg-[#6ef3c5] px-4 py-2.5 text-xs uppercase text-neutral-950 shadow-[4px_4px_0px_#0a0a0a] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_#0a0a0a] disabled:cursor-not-allowed disabled:opacity-60"
+                    type="button"
+                    onClick={handOver}
+                    className="mt-4 rounded-xl border-[3px] border-neutral-950 bg-[#6ef3c5] px-4 py-2.5 text-xs uppercase text-neutral-950 shadow-[4px_4px_0px_#0a0a0a] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_#0a0a0a]"
                     style={pixelHeadingStyle}
                 >
-                    {processing ? 'Sending...' : 'Send my answer'}
+                    Mark as returned
                 </button>
-            </form>
+                <p className="mt-2 text-base text-neutral-600">
+                    Click this after the item has been handed over.
+                </p>
+            </div>
         );
     }
 
     if (match.status === 'claimed') {
+        if (iAmClaimer) {
+            return (
+                <div className={`${box} bg-[#f4f1ff] text-neutral-950`} style={pixelBodyStyle}>
+                    <p className="text-xl font-medium">
+                        Waiting for the {isOwner ? 'finder' : 'owner'} to check your message.
+                    </p>
+                    <p className="mt-2 text-lg text-neutral-700">
+                        Your message: {match.claim_answer}
+                    </p>
+                </div>
+            );
+        }
+
         return (
             <div className={`${box} bg-[#fffaf2] text-neutral-950`} style={pixelBodyStyle}>
-                <p className="text-xl font-medium">The owner says this item is theirs.</p>
+                <p className="text-xl font-medium">
+                    {isOwner
+                        ? 'Someone says they found your item.'
+                        : 'The owner says this item is theirs.'}
+                </p>
                 <p className="mt-2">
-                    <span className="text-neutral-600">Their answer: </span>
+                    <span className="text-neutral-600">Their message: </span>
                     {match.claim_answer}
                 </p>
                 <p className="mt-1">
@@ -221,7 +225,7 @@ function Actions({ match }: { match: Match }) {
                     {match.mine.private_detail || 'None. You did not add one.'}
                 </p>
                 <p className="mt-2 text-lg text-neutral-600">
-                    Compare their answer with the real item before deciding.
+                    Compare their message with the real item before deciding.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                     <button
@@ -229,7 +233,7 @@ function Actions({ match }: { match: Match }) {
                         className="rounded-xl border-[3px] border-neutral-950 bg-[#6ef3c5] px-4 py-2.5 text-xs uppercase text-neutral-950 shadow-[4px_4px_0px_#0a0a0a] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_#0a0a0a]"
                         style={pixelHeadingStyle}
                     >
-                        Confirm owner
+                        {isOwner ? 'Confirm finder' : 'Confirm owner'}
                     </button>
                     <button
                         onClick={() => decide('reject')}
@@ -243,12 +247,58 @@ function Actions({ match }: { match: Match }) {
         );
     }
 
+    if (match.status === 'rejected' && !iAmClaimer) {
+        return (
+            <div className={`${box} bg-white text-neutral-600`} style={pixelBodyStyle}>
+                You rejected the last message. They may try again.
+            </div>
+        );
+    }
+
     return (
-        <div className={`${box} bg-white text-neutral-600`} style={pixelBodyStyle}>
-            {match.status === 'rejected'
-                ? 'You rejected the last answer. The owner may try again.'
-                : 'Waiting for the owner to send proof.'}
-        </div>
+        <form
+            onSubmit={claim}
+            className={`${box} bg-[#fff5f8] text-neutral-950`}
+            style={pixelBodyStyle}
+        >
+            {match.status === 'rejected' && (
+                <p className="mb-3 rounded-lg border-2 border-neutral-950 bg-[#ff9eb5] px-3 py-1.5 text-lg text-neutral-950">
+                    Your last message could not be verified. You can try again with more details.
+                </p>
+            )}
+            <label className="mb-2 block text-xl text-neutral-950">
+                {isOwner
+                    ? 'Is this yours? Describe something only the owner would know.'
+                    : 'Did you find this? Describe something only someone holding the item would know.'}
+            </label>
+            <textarea
+                rows={3}
+                value={data.claim_answer}
+                onChange={(e) => setData('claim_answer', e.target.value)}
+                className="w-full rounded-xl border-2 border-neutral-950 bg-white px-3.5 py-2 text-xl text-neutral-950 placeholder:text-neutral-400 shadow-[3px_3px_0px_#0a0a0a] focus:border-[#ff5a1f] focus:outline-none"
+                placeholder={
+                    isOwner
+                        ? 'e.g. A blue sticker inside, a small tear on the left corner'
+                        : 'e.g. Scratch near the charger port, sticker on the lid'
+                }
+            />
+            <p className="mt-1 text-base text-neutral-600">
+                At least 10 characters. The {isOwner ? 'finder' : 'owner'} will compare this with the real item.
+            </p>
+            {errors.claim_answer && (
+                <p className="mt-2 inline-block rounded-md border-2 border-neutral-950 bg-[#ff9eb5] px-2.5 py-0.5 text-base text-neutral-950">
+                    {errors.claim_answer}
+                </p>
+            )}
+            <button
+                type="submit"
+                disabled={processing}
+                className="mt-3 rounded-xl border-[3px] border-neutral-950 bg-[#6ef3c5] px-4 py-2.5 text-xs uppercase text-neutral-950 shadow-[4px_4px_0px_#0a0a0a] transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0px_#0a0a0a] disabled:cursor-not-allowed disabled:opacity-60"
+                style={pixelHeadingStyle}
+            >
+                {processing ? 'Sending...' : 'Send my message'}
+            </button>
+        </form>
     );
 }
 
@@ -308,13 +358,13 @@ export default function Index({ matches }: { matches: Match[] }) {
                                         className="rounded-full border-2 border-neutral-950 bg-[#ffe066] px-3 py-1 text-[10px] uppercase text-neutral-950 shadow-[2px_2px_0px_#0a0a0a]"
                                         style={pixelHeadingStyle}
                                     >
-                                        {match.score}% similar
+                                        {match.score > 0 ? `${match.score}% similar` : 'Direct claim'}
                                     </span>
                                     <span
                                         className={`rounded-full border-2 border-neutral-950 px-3 py-1 text-[10px] uppercase text-neutral-950 shadow-[2px_2px_0px_#0a0a0a] ${statusBadgeStyle[match.status]}`}
                                         style={pixelHeadingStyle}
                                     >
-                                        {statusLabel[match.status]}
+                                        {match.returned_at ? 'Returned' : statusLabel[match.status]}
                                     </span>
                                 </div>
 
