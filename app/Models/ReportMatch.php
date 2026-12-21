@@ -9,16 +9,21 @@ class ReportMatch extends Model
 {
     protected $fillable = [
         'lost_report_id',
+        'claimed_by',
         'found_report_id',
         'score',
         'status',
         'claim_answer',
         'claimed_at',
+        'returned_at',
     ];
 
     protected function casts(): array
     {
-        return ['claimed_at' => 'datetime'];
+        return [
+            'claimed_at' => 'datetime',
+            'returned_at' => 'datetime',
+        ];
     }
 
     public function lostReport(): BelongsTo

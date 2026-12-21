@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Place;
 use App\Models\Report;
+use App\Models\ReportMatch;
 use App\Services\MatchFinder;
 use App\Services\WeatherService;
 use Illuminate\Http\Request;
@@ -73,10 +74,40 @@ class ReportController extends Controller
         return redirect()->route('reports.index');
     }
 
-    public function show(Report $report)
+    public function show(Request $request, Report $report)
     {
+        $user = $request->user();
+
+        $canClaim = $report->status === 'open' && $report->user_id !== $user->id;
+        $claimMode = $report->type === 'found' ? 'owner' : 'finder';
+        $ownType = $report->type === 'found' ? 'lost' : 'found';
+
+        $claim = null;
+        $myReports = [];
+
+        if ($canClaim) {
+            $claim = ReportMatch::query()
+                ->where($report->type === 'found' ? 'found_report_id' : 'lost_report_id', $report->id)
+                ->whereHas(
+                    $report->type === 'found' ? 'lostReport' : 'foundReport',
+                    fn ($query) => $query->where('user_id', $user->id),
+                )
+                ->latest('id')
+                ->first(['id', 'lost_report_id', 'found_report_id', 'status', 'claim_answer', 'claimed_by']);
+
+            $myReports = Report::where('user_id', $user->id)
+                ->where('type', $ownType)
+                ->where('status', 'open')
+                ->latest()
+                ->get(['id', 'title']);
+        }
+
         return Inertia::render('reports/show', [
             'report' => $report->load('user:id,name'),
+            'can_claim' => $canClaim,
+            'claim_mode' => $claimMode,
+            'my_reports' => $myReports,
+            'my_claim' => $claim,
         ]);
     }
 
